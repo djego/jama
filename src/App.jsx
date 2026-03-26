@@ -15,19 +15,20 @@ export default function App() {
 
   function handleTipPct(pct) {
     jama.applyTipPct(pct)
-    if (result) setResult(jama.calculate())
+    if (result) setResult(jama.calculate({ overrideTipPct: pct, overrideTipFixed: 0 }))
   }
 
   function handleTipFixed(amount) {
     jama.applyTipFixed(amount)
-    if (result) setResult(jama.calculate())
+    if (result) setResult(jama.calculate({ overrideTipPct: 0, overrideTipFixed: amount }))
   }
 
   // Recalculate when tip changes and summary is visible
   function withRecalc(fn) {
     return (...args) => {
-      fn(...args)
+      const val = fn(...args)
       setResult(null)
+      return val
     }
   }
 

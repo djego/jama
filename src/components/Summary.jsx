@@ -1,8 +1,22 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { fmt, initials } from '../state/useJama'
+
+function buildShareText(result) {
+  const lines = ['🍽️ Cuenta de la mesa — Jama', '']
+  lines.push(`Total: ${fmt(result.grand)}`, '')
+  result.rows.forEach(({ person, total, isHonored }) => {
+    if (isHonored) {
+      lines.push(`🎉 ${person.name} (agasajado/a): no paga`)
+    } else {
+      lines.push(`• ${person.name}: ${fmt(total)}`)
+    }
+  })
+  return lines.join('\n')
+}
 
 export default function Summary({ result, tipPct, tipFixed, tipPctEquiv, onTipPct, onTipFixed }) {
   const fixedRef = useRef()
+  const [copied, setCopied] = useState(false)
   const CHIPS = [0, 5, 10, 15, 20]
 
   function handleFixedInput(e) {
@@ -13,6 +27,34 @@ export default function Summary({ result, tipPct, tipFixed, tipPctEquiv, onTipPc
   function handleChip(pct) {
     if (fixedRef.current) fixedRef.current.value = ''
     onTipPct(pct)
+  }
+
+  function handleShare() {
+    const text = buildShareText(result)
+    if (navigator.share) {
+      // Llamada síncrona para preservar el gesto de usuario (requerido en Safari)
+      navigator.share({ text }).catch(() => {})
+      return
+    }
+    // Fallback: copiar al portapapeles
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2500)
+      })
+    } else {
+      // Fallback para navegadores sin Clipboard API
+      const el = document.createElement('textarea')
+      el.value = text
+      el.style.cssText = 'position:fixed;opacity:0'
+      document.body.appendChild(el)
+      el.focus()
+      el.select()
+      document.execCommand('copy')
+      document.body.removeChild(el)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    }
   }
 
   if (!result) return null
@@ -84,6 +126,27 @@ export default function Summary({ result, tipPct, tipFixed, tipPctEquiv, onTipPc
           ))
         }
       </div>
+
+      {/* Share */}
+      {!result.noOnePays && (
+        <button
+          onClick={handleShare}
+          style={{
+            marginTop: 16,
+            width: '100%',
+            background: copied ? 'var(--green-bg)' : 'var(--surface2)',
+            color: copied ? 'var(--green)' : 'var(--text)',
+            border: `1.5px solid ${copied ? 'var(--green)' : 'var(--border)'}`,
+            borderRadius: 10,
+            padding: '13px 0',
+            fontSize: '0.92rem',
+            fontWeight: 600,
+            transition: 'all 0.2s',
+          }}
+        >
+          {copied ? '¡Copiado al portapapeles!' : '↑ Compartir cuenta'}
+        </button>
+      )}
     </div>
   )
 }

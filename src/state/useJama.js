@@ -64,8 +64,11 @@ export function useJama() {
     setTipPct(0)
   }
 
-  // Calculation
-  function calculate() {
+  // Calculation — acepta overrides para evitar leer estado desactualizado
+  function calculate({ overrideTipPct, overrideTipFixed } = {}) {
+    const activeTipPct   = overrideTipPct   ?? tipPct
+    const activeTipFixed = overrideTipFixed ?? tipFixed
+
     const honored = people.find(p => p.id === honoredId)
     const payers  = people.filter(p => p.id !== honoredId)
     const n       = payers.length
@@ -73,7 +76,7 @@ export function useJama() {
     const sharedTotal    = sharedItems.reduce((s, it) => s + it.price, 0)
     const honoredIndiv   = honored ? personTotal(honored) : 0
     const grandBeforeTip = sharedTotal + people.reduce((s, p) => s + personTotal(p), 0)
-    const tipAmt         = tipFixed > 0 ? tipFixed : grandBeforeTip * (tipPct / 100)
+    const tipAmt         = activeTipFixed > 0 ? activeTipFixed : grandBeforeTip * (activeTipPct / 100)
     const grand          = grandBeforeTip + tipAmt
 
     const sharedPerPayer  = n > 0 ? sharedTotal / n : 0
