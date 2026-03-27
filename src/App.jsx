@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useJama } from './state/useJama'
-import SharedItems from './components/SharedItems'
-import PeopleList from './components/PeopleList'
+import { useJama, initials } from './state/useJama'
+import Step1People from './components/Step1People'
+import Step2Items from './components/Step2Items'
 import Summary from './components/Summary'
 
 export default function App() {
   const jama = useJama()
+  const [step, setStep] = useState('people')
   const [result, setResult] = useState(null)
 
   function handleCalculate() {
@@ -23,7 +24,6 @@ export default function App() {
     if (result) setResult(jama.calculate({ overrideTipPct: 0, overrideTipFixed: amount }))
   }
 
-  // Recalculate when tip changes and summary is visible
   function withRecalc(fn) {
     return (...args) => {
       const val = fn(...args)
@@ -39,21 +39,47 @@ export default function App() {
         <p>Divide la cuenta sin dramas</p>
       </header>
 
-      <SharedItems
-        items={jama.sharedItems}
-        onAdd={withRecalc(jama.addSharedItem)}
-        onRemove={withRecalc(jama.removeSharedItem)}
-      />
+      <div className="step-indicator">
+        <div className={`step-dot${step === 'people' ? ' active' : ''}`} />
+        <div className="step-line" />
+        <div className={`step-dot${step === 'items' ? ' active' : ''}`} />
+      </div>
 
-      <PeopleList
-        people={jama.people}
-        honoredId={jama.honoredId}
-        onAdd={withRecalc(jama.addPerson)}
-        onRemove={withRecalc(jama.removePerson)}
-        onToggleHonored={withRecalc(jama.toggleHonored)}
-        onAddItem={withRecalc(jama.addPersonItem)}
-        onRemoveItem={withRecalc(jama.removePersonItem)}
-      />
+      {step === 'people' ? (
+        <Step1People
+          people={jama.people}
+          honoredId={jama.honoredId}
+          onAdd={jama.addPerson}
+          onRemove={jama.removePerson}
+          onToggleHonored={jama.toggleHonored}
+        />
+      ) : (
+        <>
+          <div className="step-back">
+            <button className="btn-back" onClick={() => { setStep('people'); setResult(null) }}>
+              ← Cambiar personas
+            </button>
+            <div className="people-mini">
+              {jama.people.map(p => (
+                <span
+                  key={p.id}
+                  className={`avatar-mini${jama.honoredId === p.id ? ' honored' : ''}`}
+                  title={p.name}
+                >
+                  {initials(p.name)}
+                </span>
+              ))}
+            </div>
+          </div>
+          <Step2Items
+            items={jama.items}
+            people={jama.people}
+            honoredId={jama.honoredId}
+            onAdd={withRecalc(jama.addItem)}
+            onRemove={withRecalc(jama.removeItem)}
+          />
+        </>
+      )}
 
       {result && (
         <div id="summary">
@@ -68,7 +94,15 @@ export default function App() {
         </div>
       )}
 
-      {jama.people.length > 0 && jama.hasContent && !result && (
+      {step === 'people' && jama.people.length > 0 && (
+        <div className="fab">
+          <div className="fab-inner">
+            <button onClick={() => setStep('items')}>Agregar pedidos →</button>
+          </div>
+        </div>
+      )}
+
+      {step === 'items' && jama.hasContent && !result && (
         <div className="fab">
           <div className="fab-inner">
             <button onClick={handleCalculate}>Ver cómo nos toca pagar</button>

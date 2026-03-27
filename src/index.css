@@ -222,6 +222,74 @@ button:active { opacity: 0.7; }
   box-shadow: 0 4px 24px rgba(249,115,22,0.35);
 }
 
+/* Step indicator */
+.step-indicator {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; margin-bottom: 20px;
+}
+.step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+.step-dot.active { background: var(--accent); }
+.step-line { width: 32px; height: 2px; background: var(--border); }
+
+/* Step 2 back bar */
+.step-back { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.btn-back {
+  background: transparent; border: none; color: var(--muted);
+  font-size: 0.82rem; font-weight: 600; padding: 8px 0; min-height: auto; cursor: pointer;
+}
+.btn-back:active { opacity: 0.6; }
+
+/* Mini avatars in step back bar */
+.people-mini { display: flex; gap: 4px; }
+.avatar-mini {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface2); color: var(--muted);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 800; user-select: none;
+}
+.avatar-mini.honored { background: var(--green-bg); color: var(--green); }
+
+/* People chips (paso 1) */
+.people-chips { display: flex; flex-direction: column; gap: 8px; }
+.person-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+}
+.person-chip.is-honored { border-color: var(--accent); background: var(--accent-bg); }
+.person-chip.is-honored .avatar { background: var(--accent); color: #fff; }
+
+.btn-green-sm {
+  background: var(--green-bg); color: var(--green); border: 1.5px solid transparent;
+  padding: 0 10px; min-height: 32px; height: 32px; font-size: 0.85rem; border-radius: 6px; flex-shrink: 0;
+}
+.btn-outline-sm {
+  background: transparent; color: var(--muted); border: 1.5px solid var(--border);
+  padding: 0 10px; min-height: 32px; height: 32px; font-size: 0.85rem; border-radius: 6px; flex-shrink: 0;
+}
+
+/* Participant chips (paso 2) */
+.participant-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.participant-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.p-chip {
+  background: var(--surface2); color: var(--muted); border: 1.5px solid var(--border);
+  border-radius: 20px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600;
+  cursor: pointer; min-height: 36px; transition: all 0.15s;
+}
+.p-chip.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.p-chip.avatar-chip {
+  width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 0.72rem;
+}
+.p-chip.honored-chip.active { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+
+/* Etiqueta de participantes en item-line */
+.item-who {
+  font-size: 0.7rem; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px;
+  white-space: nowrap; flex-shrink: 0;
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
