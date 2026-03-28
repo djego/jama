@@ -1,16 +1,23 @@
 import { useRef, useState } from 'react'
 import { fmt, initials } from '../state/useJama'
 
-function buildShareText(result) {
-  const lines = ['🍽️ Cuenta de la mesa — Jama', '']
-  lines.push(`Total: ${fmt(result.grand)}`, '')
+function buildShareText(result, tipPct, tipFixed) {
+  const lines = ['🍽️ *Cuenta — Jama*', '']
+  lines.push(`*Total: ${fmt(result.grand)}*`)
+  if (tipFixed > 0) {
+    lines.push(`_Propina S/. ${tipFixed.toFixed(2)} incluida_`)
+  } else if (tipPct > 0) {
+    lines.push(`_Propina ${tipPct}% incluida_`)
+  }
+  lines.push('')
   result.rows.forEach(({ person, total, isHonored }) => {
     if (isHonored) {
-      lines.push(`🎉 ${person.name} (agasajado/a): no paga`)
+      lines.push(`🎉 ${person.name} → invitado/a`)
     } else {
-      lines.push(`• ${person.name}: ${fmt(total)}`)
+      lines.push(`👤 ${person.name} → *${fmt(total)}*`)
     }
   })
+  lines.push('', '_Calculado con Jama · jama.vercel.app_')
   return lines.join('\n')
 }
 
@@ -30,7 +37,7 @@ export default function Summary({ result, tipPct, tipFixed, tipPctEquiv, onTipPc
   }
 
   function handleShare() {
-    const text = buildShareText(result)
+    const text = buildShareText(result, tipPct, tipFixed)
     if (navigator.share) {
       // Llamada síncrona para preservar el gesto de usuario (requerido en Safari)
       navigator.share({ text }).catch(() => {})
