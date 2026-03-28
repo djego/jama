@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useJama, initials } from './state/useJama'
+import { useJama } from './state/useJama'
 import Step1People from './components/Step1People'
 import Step2Items from './components/Step2Items'
 import Summary from './components/Summary'
@@ -60,15 +60,7 @@ export default function App() {
               ← Cambiar personas
             </button>
             <div className="people-mini">
-              {jama.people.map(p => (
-                <span
-                  key={p.id}
-                  className={`avatar-mini${jama.honoredId === p.id ? ' honored' : ''}`}
-                  title={p.name}
-                >
-                  {initials(p.name)}
-                </span>
-              ))}
+              <span className="people-count">{jama.people.length} {jama.people.length === 1 ? 'persona' : 'personas'}</span>
             </div>
           </div>
           <Step2Items

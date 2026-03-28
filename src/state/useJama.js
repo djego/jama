@@ -158,7 +158,8 @@ export function useJama() {
       rows.push({ person: p, total, detail: parts.join(' + ') || 'Sin consumo', isHonored: false, itemBreakdown: breakdown })
     })
 
-    return { grand, rows, noOnePays: n === 0 && people.length > 0 }
+    const honoredTotal = Object.values(honoredByPerson).reduce((s, v) => s + v, 0)
+    return { grand, rows, noOnePays: n === 0 && people.length > 0, tipTotal: tipAmt, honoredTotal, honoredName: honored?.name ?? null }
   }
 
   const totalItems  = items.reduce((s, it) => s + it.price, 0)

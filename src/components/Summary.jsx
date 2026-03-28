@@ -4,10 +4,15 @@ import { fmt, initials } from '../state/useJama'
 function buildShareText(result, tipPct, tipFixed) {
   const lines = ['🍽️ *Cuenta — Jama*', '']
   lines.push(`*Total: ${fmt(result.grand)}*`)
+  const pedido = result.grand - result.tipTotal - result.honoredTotal
+  lines.push(`_${result.honoredTotal > 0.001 ? 'Pedido (sin aporte)' : 'Pedido'}: ${fmt(pedido)}_`)
+  if (result.honoredTotal > 0.001) {
+    lines.push(`_Aporte por ${result.honoredName}: ${fmt(result.honoredTotal)}_`)
+  }
   if (tipFixed > 0) {
-    lines.push(`_Propina S/. ${tipFixed.toFixed(2)} incluida_`)
+    lines.push(`_Propina: S/. ${tipFixed.toFixed(2)}_`)
   } else if (tipPct > 0) {
-    lines.push(`_Propina ${tipPct}% incluida_`)
+    lines.push(`_Propina ${tipPct}%: ${fmt(result.tipTotal)}_`)
   }
   lines.push('')
   result.rows.forEach(({ person, total, isHonored }) => {
@@ -133,6 +138,28 @@ export default function Summary({ result, tipPct, tipFixed, tipPctEquiv, onTipPc
           ))
         }
       </div>
+
+      {/* Totals breakdown */}
+      {!result.noOnePays && (
+        <div className="totals-breakdown">
+          <div className="totals-row">
+            <span>{result.honoredTotal > 0.001 ? `Pedido (sin aporte)` : 'Pedido'}</span>
+            <span>{fmt(result.grand - result.tipTotal - result.honoredTotal)}</span>
+          </div>
+          {result.honoredTotal > 0.001 && (
+            <div className="totals-row">
+              <span>Aporte por {result.honoredName}</span>
+              <span>{fmt(result.honoredTotal)}</span>
+            </div>
+          )}
+          {result.tipTotal > 0.001 && (
+            <div className="totals-row">
+              <span>Propina</span>
+              <span>{fmt(result.tipTotal)}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Share */}
       {!result.noOnePays && (

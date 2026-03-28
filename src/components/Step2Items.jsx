@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { fmt, initials } from '../state/useJama'
+import { fmt } from '../state/useJama'
 
 export default function Step2Items({ items, people, honoredId, onAdd, onRemove }) {
   const nameRef  = useRef()
@@ -88,7 +88,7 @@ export default function Step2Items({ items, people, honoredId, onAdd, onRemove }
         <div className="participant-chips">
           <button
             className={`p-chip${allSelected ? ' active' : ''}`}
-            onClick={() => setSelectedIds(people.map(p => p.id))}
+            onClick={() => setSelectedIds(allSelected ? [] : people.map(p => p.id))}
           >
             Todos
           </button>
@@ -97,14 +97,12 @@ export default function Step2Items({ items, people, honoredId, onAdd, onRemove }
               key={p.id}
               className={[
                 'p-chip',
-                'avatar-chip',
                 selectedIds.includes(p.id) ? 'active' : '',
                 honoredId === p.id ? 'honored-chip' : '',
               ].filter(Boolean).join(' ')}
               onClick={() => togglePerson(p.id)}
-              title={p.name}
             >
-              {initials(p.name)}
+              {p.name}
             </button>
           ))}
         </div>
