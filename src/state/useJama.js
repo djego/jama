@@ -2,7 +2,11 @@ import { useState, useRef } from 'react'
 
 export const fmt = n => 'S/. ' + n.toFixed(2)
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-export const initials = name => name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?'
+export const initials = name => {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 1) return words[0].slice(0, 3).toUpperCase() || '?'
+  return words.slice(0, 3).map(w => w[0]).join('').toUpperCase() || '?'
+}
 
 export function useJama() {
   const nextId = useRef(1)
@@ -70,25 +74,61 @@ export function useJama() {
     const grand          = grandBeforeTip + tipAmt
     const tipPerPayer    = n > 0 ? tipAmt / n : 0
 
-    const owedByPerson = {}
-    payers.forEach(p => { owedByPerson[p.id] = 0 })
+    const owedByPerson   = {}
+    const honoredByPerson = {}
+    const itemsByPerson   = {}
+    payers.forEach(p => { owedByPerson[p.id] = 0; honoredByPerson[p.id] = 0; itemsByPerson[p.id] = [] })
 
     items.forEach(item => {
-      let eligible
+      const honIn = !!(honored && item.participantIds?.includes(honoredId))
+
+      // Pagadores que participan directamente en este ítem
+      let directPayers, honoredNaturalShare, honoredOnlyItem = false
+
       if (!item.participantIds) {
-        // Todos → todos los pagadores
-        eligible = payers
+        // "Todos" → todos en la mesa. El agasajado cuenta como participante natural
+        // y su parte se redistribuye entre los pagadores (igual que si fuera explícito)
+        directPayers        = payers
+        honoredNaturalShare = honored ? item.price / people.length : 0
       } else {
-        // Subgrupo → solo los pagadores que están en la lista
-        eligible = payers.filter(p => item.participantIds.includes(p.id))
-        // Si solo el agasajado estaba en participantIds, todos los pagadores cubren
-        if (eligible.length === 0 && payers.length > 0) {
-          eligible = payers
+        const filtered = payers.filter(p => item.participantIds.includes(p.id))
+
+        if (filtered.length === 0 && payers.length > 0) {
+          // Solo el agasajado estaba en la lista → ítem exclusivo del agasajado
+          directPayers        = payers         // todos cubren (para el reparto)
+          honoredNaturalShare = item.price     // el costo completo es del agasajado
+          honoredOnlyItem     = true
+        } else {
+          // Ítem de un subgrupo, con o sin agasajado
+          directPayers        = filtered
+          const totalNatural  = filtered.length + (honIn ? 1 : 0)
+          honoredNaturalShare = honIn ? item.price / totalNatural : 0
         }
       }
-      const count = eligible.length
-      if (count === 0) return
-      eligible.forEach(p => { owedByPerson[p.id] += item.price / count })
+
+      if (directPayers.length === 0) return
+
+      // La parte del agasajado se reparte ENTRE TODOS LOS PAGADORES por igual
+      const honoredRedistribPerPayer = n > 0 ? honoredNaturalShare / n : 0
+
+      // La parte propia de cada pagador directo (excluyendo la parte del agasajado)
+      const ownSharePerDirectPayer = honoredOnlyItem
+        ? 0  // no comieron esto — todo va a aporte
+        : (item.price - honoredNaturalShare) / directPayers.length
+
+      // Todos los pagadores reciben el aporte del agasajado
+      payers.forEach(p => {
+        owedByPerson[p.id]    += honoredRedistribPerPayer
+        honoredByPerson[p.id] += honoredRedistribPerPayer
+      })
+
+      // Solo los pagadores directos reciben su parte propia
+      if (ownSharePerDirectPayer > 0) {
+        directPayers.forEach(p => {
+          owedByPerson[p.id] += ownSharePerDirectPayer
+          itemsByPerson[p.id].push({ name: item.name, amount: ownSharePerDirectPayer })
+        })
+      }
     })
 
     const rows = []
@@ -99,16 +139,23 @@ export function useJama() {
         total: 0,
         detail: 'No paga — cubierto por los demás',
         isHonored: true,
+        itemBreakdown: [],
       })
     }
 
     payers.forEach(p => {
-      const pedidos = owedByPerson[p.id]
-      const total   = pedidos + tipPerPayer
-      const parts   = []
-      if (pedidos    > 0) parts.push(`pedidos: ${fmt(pedidos)}`)
-      if (tipPerPayer > 0) parts.push(`propina: ${fmt(tipPerPayer)}`)
-      rows.push({ person: p, total, detail: parts.join(' + ') || 'Sin consumo', isHonored: false })
+      const ownPedidos  = owedByPerson[p.id] - honoredByPerson[p.id]
+      const honAporte   = honoredByPerson[p.id]
+      const total       = owedByPerson[p.id] + tipPerPayer
+      const parts       = []
+      if (ownPedidos  > 0.001) parts.push(`pedidos: ${fmt(ownPedidos)}`)
+      if (honAporte   > 0.001) parts.push(`aporte por ${honored.name}: ${fmt(honAporte)}`)
+      if (tipPerPayer > 0.001) parts.push(`propina: ${fmt(tipPerPayer)}`)
+
+      // itemBreakdown solo contiene los ítems propios (para el modo detallado)
+      const breakdown = [...itemsByPerson[p.id]]
+
+      rows.push({ person: p, total, detail: parts.join(' + ') || 'Sin consumo', isHonored: false, itemBreakdown: breakdown })
     })
 
     return { grand, rows, noOnePays: n === 0 && people.length > 0 }
