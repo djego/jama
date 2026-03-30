@@ -1,17 +1,23 @@
-import { useRef } from 'react'
-import { initials } from '../state/useJama'
+import { useRef } from "react";
+import { initials } from "../state/useJama";
 
-export default function Step1People({ people, honoredId, onAdd, onRemove, onToggleHonored }) {
-  const inputRef = useRef()
+export default function Step1People({
+  people,
+  honoredId,
+  onAdd,
+  onRemove,
+  onToggleHonored,
+}) {
+  const inputRef = useRef();
 
   function handleAdd() {
-    const name = inputRef.current.value.trim()
-    const ok = onAdd(name)
+    const name = inputRef.current.value.trim();
+    const ok = onAdd(name);
     if (ok) {
-      inputRef.current.value = ''
-      inputRef.current.focus()
+      inputRef.current.value = "";
+      inputRef.current.focus();
     } else {
-      inputRef.current.select()
+      inputRef.current.select();
     }
   }
 
@@ -26,12 +32,12 @@ export default function Step1People({ people, honoredId, onAdd, onRemove, onTogg
           type="text"
           placeholder="Nombre"
           maxLength={40}
-          onKeyDown={e => e.key === 'Enter' && handleAdd()}
+          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
         />
         <button
           className="btn-primary"
           onClick={handleAdd}
-          style={{ padding: '0 20px', whiteSpace: 'nowrap' }}
+          style={{ padding: "0 20px", whiteSpace: "nowrap" }}
         >
           Agregar
         </button>
@@ -41,25 +47,40 @@ export default function Step1People({ people, honoredId, onAdd, onRemove, onTogg
         <p className="no-items">Agrega al menos una persona para continuar</p>
       ) : (
         <div className="people-chips">
-          {people.map(person => (
-            <div key={person.id} className={`person-chip${honoredId === person.id ? ' is-honored' : ''}`}>
+          {people.map((person) => (
+            <div
+              key={person.id}
+              className={`person-chip${honoredId === person.id ? " is-honored" : ""}`}
+            >
               <div className="avatar">{initials(person.name)}</div>
               <span className="pname">{person.name}</span>
               {honoredId === person.id && (
                 <span className="honored-pill">Agasajado</span>
               )}
               <button
-                className={honoredId === person.id ? 'btn-green-sm' : 'btn-outline-sm'}
+                className={
+                  honoredId === person.id ? "btn-green-sm" : "btn-outline-sm"
+                }
                 onClick={() => onToggleHonored(person.id)}
-                title={honoredId === person.id ? 'Quitar agasajado' : 'Marcar como agasajado'}
+                title={
+                  honoredId === person.id
+                    ? "Quitar agasajado"
+                    : "Marcar como agasajado"
+                }
               >
-                {honoredId === person.id ? '★' : '☆'}
+                {honoredId === person.id ? "★" : "☆"}
               </button>
-              <button className="btn-remove" onClick={() => onRemove(person.id)} aria-label="Quitar">×</button>
+              <button
+                className="btn-remove"
+                onClick={() => onRemove(person.id)}
+                aria-label="Quitar"
+              >
+                ×
+              </button>
             </div>
           ))}
         </div>
       )}
     </div>
-  )
+  );
 }
